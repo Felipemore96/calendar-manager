@@ -36,6 +36,7 @@ Read the thread and assign exactly one type:
 |---|---|
 | `flight` | e-ticket, itinerary, boarding pass, flight confirmation |
 | `train` / `bus` | train or bus ticket with date and time |
+| `taxi` | taxi or ride pre-booked for a future time (Uber Reserve, Bolt, local taxi) |
 | `car_rental` | car rental confirmation (pickup and return) |
 | `stay` | hotel, Airbnb, Booking.com, any accommodation |
 | `reservation` | restaurant booking |
@@ -46,9 +47,14 @@ Read the thread and assign exactly one type:
 | `cancellation` | an existing booking was cancelled |
 | `not_relevant` | everything else |
 
-Treat these as `not_relevant`: marketing, newsletters, offers, "complete your booking" reminders, surveys, invoices or receipts without a future date, and anything whose event date is already in the past.
+Treat these as `not_relevant`: marketing, newsletters, offers, "complete your booking" reminders, surveys, invoices or receipts without a future date, on-demand rides and ride receipts, and anything whose event date is already in the past.
 
 A plain reminder email ("your appointment is tomorrow") for a booking that is already in the calendar is not a change. Use it only to fill in missing details.
+
+**Booking platform chat messages** (Airbnb, Booking.com, ...) are not confirmations, but may be the only email received when someone else made the booking:
+
+- If the message shows a reservation with exact check-in and check-out dates, classify it as `stay`. Add who made the booking, if stated, and a `Falta:` line for missing details (see step 7). The missing confirmation alone is no reason for a `❓`.
+- If it is only an enquiry or a request, or has no exact dates, it is `not_relevant`.
 
 ## 3. Extract the details
 
@@ -78,6 +84,8 @@ Before creating, search the target calendar around the event date (+/- 2 days) f
 - the marker `[calendar-agent] gmail:<threadId>`, or
 - the same booking reference.
 
+For a stay without a booking reference, also look for an event with the same property and dates. If the agent created it, only fill in missing details; never replace known details with blanks.
+
 If you find one that the agent created (it has the `[calendar-agent]` marker), update it instead of creating a new one. If a matching event exists **without** the marker, the owners added it by hand: don't touch it, don't create a duplicate, and mark the thread processed.
 
 ## 5. Write the event
@@ -100,10 +108,14 @@ Follow `docs/event-formats.md` for titles, timing and descriptions. Titles and d
 
 ## 7. When unsure
 
-If a field is ambiguous (unclear date, a time without AM/PM, unclear whether it's a real booking), still create the event, but:
+Use `❓` only when the **date**, the **time** or **whether it's a real booking** is in doubt, for example a time without AM/PM or an estimated arrival time. First try to resolve the doubt with a PDF attachment, as described in step 3. If it remains, still create the event, but:
 
 - prefix the title with `❓ `
 - add a line `Por revisar: <what is unclear>` at the top of the description.
+
+For any other missing or unclear detail (address, booking reference, seat, ...), don't use `❓`. Add a line `Falta: <what is missing>` at the top of the description instead. A default duration or all-day timing prescribed by `docs/event-formats.md` is not a doubt, and neither is a booking type without its own format: use the closest one.
+
+When a later email resolves the doubt or supplies the missing detail, update the event and remove the `❓`, `Por revisar:` or `Falta:` that no longer applies.
 
 If even the date can't be determined, don't create an event. Report it in the summary and leave the thread unlabelled so it is retried within the 3-day window.
 
