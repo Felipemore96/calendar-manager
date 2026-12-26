@@ -31,6 +31,16 @@ Example: `✈️ Vuelo KL1701 AMS → MAD`, 14:05 to 16:40.
 - **Location:** departure station.
 - **Description:** operator, booking reference, coach and seat, Gmail link, marker.
 
+## taxi 🚕
+
+- Only rides pre-booked for a future time. Ignore on-demand rides and ride receipts.
+- **Title:** `🚕 Taxi: <from> → <to>`
+- **Timing:** pickup to expected arrival. Default duration is 30 min if no arrival time is given.
+- **Location:** pickup address.
+- **Description:** operator, reference, pickup time and address, destination, price, cancellation terms, Gmail link, marker.
+
+Example: `🚕 Taxi: Voorbeeldstraat 1 → Utrecht Centraal`, 08:00 to 08:15.
+
 ## car_rental 🚗
 
 - **Title:** `🚗 Alquiler coche: <company>`
@@ -49,6 +59,7 @@ Example: `✈️ Vuelo KL1701 AMS → MAD`, 14:05 to 16:40.
   Check-out: <DD-MM-YYYY HH:MM>
   Reserva: <ref> (<platform>)
   Dirección: <address>
+  Reservado por: <name, if someone else booked>
   Huéspedes: <n>
   Contacto: <host phone if given>
   Email: <gmail link>
@@ -89,10 +100,20 @@ Example: `✈️ Vuelo KL1701 AMS → MAD`, 14:05 to 16:40.
 
 ## Uncertain events ❓
 
-Prefix the title with `❓ ` and start the description with `Por revisar: <what is unclear>`. Example:
+Only when the date, the time or whether it's a real booking is in doubt (see `CLAUDE.md`, step 7). Prefix the title with `❓ ` and start the description with `Por revisar: <what is unclear>`. Example:
 
 ```
 ❓ 🩺 Cita: fisioterapia
 Por revisar: el email no indica AM/PM; se asume 10:00.
+...
+```
+
+## Missing details
+
+For any other missing detail, keep the normal title without `❓` and start the description with `Falta: <what is missing>`. Example:
+
+```
+🏨 Alojamiento: Casa Ejemplo
+Falta: dirección y código de reserva
 ...
 ```
